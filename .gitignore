@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.pak
+*.sslbundle
+*.sslbin
+*.cache_block
+*.exe
+*.zip
+*.spec
+.venv/
+build/
+dist/
+Backups/
