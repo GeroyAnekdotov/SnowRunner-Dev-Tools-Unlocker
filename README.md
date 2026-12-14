@@ -1,3 +1,5 @@
+[![GitHub Downloads](https://img.shields.io/github/downloads/GeroyAnekdotov/SnowRunner-Dev-Tools-Unlocker/total)](https://github.com/GeroyAnekdotov/SnowRunner-Dev-Tools-Unlocker/releases)
+
 # SnowRunner Dev Tools Unlocker
 
 **English** · [Русский](README.ru.md)
