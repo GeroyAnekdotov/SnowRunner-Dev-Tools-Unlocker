@@ -1,4 +1,4 @@
-"""Read-only comparison against two user-supplied local PAKs."""
+"""Compare the patcher's output with a known working archive without writing to disk."""
 from argparse import ArgumentParser
 from pathlib import Path
 from pak import prepare
@@ -7,6 +7,7 @@ from unlocker import digest
 
 
 def main():
+    """Patch the original PAK in memory and check for a byte-for-byte match with the reference."""
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("original", type=Path)
     parser.add_argument("reference", type=Path)

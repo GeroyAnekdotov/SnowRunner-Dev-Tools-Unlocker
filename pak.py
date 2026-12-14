@@ -1,4 +1,4 @@
-"""Replace only the selected ZIP member. Preserve raw paths, metadata and unrelated streams."""
+"""Update the Release SSL bundle in a SnowRunner PAK while preserving the other files."""
 import re
 import zlib
 from io import BytesIO
@@ -15,12 +15,14 @@ ALIGNMENT = 4096
 
 
 def matches(archive):
+    """Find Release SSL bundles using either slash style found in ZIP paths."""
     return [i for i in archive.infolist()
             if re.fullmatch(r"(?:.*/)?[^/]*release\.sslbundle",
                             i.orig_filename.replace("\\", "/"), re.I)]
 
 
 def prepare(raw):
+    """Build and verify a patched PAK in memory, or return None if already installed."""
     with ZipFile(BytesIO(raw)) as archive:
         target = unique(matches(archive), "Release SSL bundle")
         require(len(set(archive.namelist())) == len(archive.infolist()), "Duplicate PAK entries")

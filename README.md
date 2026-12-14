@@ -22,15 +22,32 @@ If you’ve remapped the controls, use your clutch key together with the key for
 
 1. Back up your saves just in case, then close SnowRunner.
 2. [Download the latest release](https://github.com/GeroyAnekdotov/SnowRunner-Dev-Tools-Unlocker/releases/latest). Choose the Windows x64 ZIP under **Assets** and extract it.
-3. Run `SnowRunnerDevToolsUnlocker.exe` and choose **2 Install**.
-4. Press Enter to let the patcher find the game. If it can’t find it, enter your SnowRunner folder instead. Wait for **Installed and verified** before starting the game.
+3. Run `SnowRunnerDevToolsUnlocker.exe`.
 
-## Uninstall
+The patcher is a standalone Windows executable (.exe). Windows SmartScreen may show a warning because the file is unsigned and the publisher is unknown. You can read the [source code](unlocker.py) in this repository.
 
-Close SnowRunner, run the patcher again and choose **3 Restore**. Press Enter or select the same game folder. The patcher restores the original file from the backup it made during installation.
+### Patcher menu
+
+When you run the patcher, you’ll see this menu:
+
+```vbnet
+SnowRunner Dev Tools Unlocker 0.2.0
+1 Verify   2 Install   3 Restore   Enter to exit:
+```
+
+- **1 Verify** — Check compatibility and see whether the mod is installed without changing any game files.
+- **2 Install** — Back up the original game file and install the mod.
+- **3 Restore** — Remove the mod and restore the original game file from the backup.
+- **Enter** — Close the patcher.
+
+To install, choose **2 Install**. When the patcher asks for the game folder, press **Enter** to find it automatically or type the path yourself. Once you see **Installed and verified**, you can close the patcher. You don’t need to keep it running while you play.
+
+### Uninstall
+
+Close SnowRunner, run the patcher again and choose **3 Restore**. Press **Enter** to find the game or select the same folder you used during installation.
 
 ## Game updates
 
-The patcher adapts to changes in the game files, so it may keep working after updates. Choose **1 Verify** to check compatibility without changing anything. If the patcher can’t identify what to change, it stops.
+The patcher adapts to changes in the game files, so it may keep working after updates. If it can’t identify what to change, it stops.
 
 Tested on **Steam Build 26218478**. For single-player use only.

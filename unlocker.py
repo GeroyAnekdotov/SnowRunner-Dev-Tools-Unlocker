@@ -1,4 +1,4 @@
-"""SnowRunner Dev Tools Unlocker. No network access or game launch."""
+"""Run the Windows patcher menu or command line to verify, install or restore the mod."""
 import argparse
 import hashlib
 import json
@@ -18,10 +18,12 @@ TITLE = "SnowRunner Dev Tools Unlocker"
 
 
 def digest(data):
+    """Compute the SHA-256 fingerprint used to identify an archive and its backup."""
     return hashlib.sha256(data).hexdigest()
 
 
 def installations():
+    """Look for SnowRunner in Steam libraries and Epic Games Launcher manifests."""
     if os.name != "nt":
         return
     import winreg
@@ -53,6 +55,7 @@ def installations():
 
 
 def discover(game):
+    """Resolve a game folder or explicit file path to a single PAK containing Release SSL."""
     if game:
         root = game.resolve(strict=True)
     else:
@@ -73,6 +76,7 @@ def discover(game):
 
 
 def closed():
+    """Stop installation or restoration if SnowRunner is running on Windows."""
     if os.name == "nt":
         exe = Path(os.environ["SystemRoot"]) / "System32/tasklist.exe"
         result = subprocess.run([str(exe), "/FI", "IMAGENAME eq SnowRunner.exe", "/FO", "CSV", "/NH"],
@@ -81,11 +85,13 @@ def closed():
 
 
 def backup_folder(patched):
+    """Use the patched archive's fingerprint to find its matching backup folder."""
     base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local/share")
     return base / TITLE / "Backups" / digest(patched)
 
 
 def replace(target, old, new):
+    """Verify a temporary copy and replace the live PAK only if it has not changed."""
     # Stage beside the live archive so the final rename stays on one volume.
     with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".unlock-", delete=False) as temp:
         path = Path(temp.name)
@@ -108,6 +114,7 @@ def replace(target, old, new):
 
 
 def save_backup(data, patched):
+    """Keep a verified copy of the original PAK without overwriting an existing backup."""
     folder = backup_folder(patched)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / (digest(data) + ".pak")
@@ -121,6 +128,7 @@ def save_backup(data, patched):
 
 
 def run(action, target, original=None):
+    """Carry out the requested action and check that any backup matches the installed mod."""
     print("Archive:", target)
     data = target.read_bytes()
     print("Current SHA256:", digest(data))
@@ -158,6 +166,7 @@ def run(action, target, original=None):
 
 
 def main():
+    """Read the command line or menu choice, find the game and report the result."""
     parser = argparse.ArgumentParser(prog=TITLE)
     parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("action", choices=("verify", "install", "restore"), nargs="?")

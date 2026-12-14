@@ -1,4 +1,4 @@
-"""Symbolic transforms for the tested v0.2.0 behaviour."""
+"""Find and patch the SSL code for the campaign Dev Tools panel, its hotkey and the clock."""
 from ssl_format import (
     HEADER, Bundle, block, insert, integer, locate, one, pb, require, rewrite, unique,
 )
@@ -11,6 +11,7 @@ RETURN = (19, 1)
 
 
 def labels(seq, start=0):
+    """Turn named jump targets into instruction positions within the destination method."""
     positions = {}
     code = []
     for item in seq:
@@ -23,19 +24,23 @@ def labels(seq, start=0):
 
 
 def string_const(index):
+    """Build an SSL string constant that points into the module's string table."""
     return integer(1, 4) + integer(5, index)
 
 
 def call(slot, receiver):
+    """Build a no-argument call that leaves its result on the stack."""
     return [PUSH, *receiver, (4, 0), (13, slot)]
 
 
 def invoke(receiver, slot, *args):
+    """Build a method call with arguments and discard its return value."""
     return [PUSH, *args, *receiver, (4, len(args)), (13, slot), POP]
 
 
 class Plan:
     def __init__(self, bundle):
+        """Resolve the game's symbols, look for an existing patch and check the input binding."""
         self.b = bundle
         owner = bundle.owner
         self.single = owner("GameModeSingle")
@@ -66,7 +71,7 @@ class Plan:
         self.check_input()
 
     def check_input(self):
-        # A renamed input or a different callback needs a new review.
+        """Confirm that HidePolygonTool still calls the expected handler when Tools are available."""
         subscribe = self.explore.method("Subscribe")
         key = subscribe.literal("HidePolygonTool")
         gate = self.base.checked_call("IsPolygonToolAvailable")
@@ -77,6 +82,7 @@ class Plan:
         locate(ops[start:end], [(4, handler), SELF, (20, None), (16, None), POP], "H callback")
 
     def update(self, method, code, extra=()):
+        """Save a method on a fresh install or compare it with the expected patch on verification."""
         if self.marked:
             require(method.ops == code, f"Incomplete installation: {method.name}")
         else:
@@ -84,6 +90,7 @@ class Plan:
             self.writes.append((method.cls.name, method.name, raw))
 
     def initialize(self):
+        """Reuse the game's controller constructor in the standard campaign branch."""
         m = self.single.method("Init")
         ops = m.ops
         world = unique((i for i, v in enumerate(m.args, 1) if v == b"worldId"), "worldId")
@@ -118,6 +125,7 @@ class Plan:
             self.update(m, insert(ops, pos, extra))
 
     def availability(self):
+        """Allow Tools in the standard single-player campaign while retaining the PC check."""
         m = self.base.method("IsPolygonToolAvailable")
         original = m.ops
         # Derive the session local from the null check. Retain the game's own PC test.
@@ -146,6 +154,7 @@ class Plan:
         self.update(m, original[:pos]+new, [literal])
 
     def hide_on_load(self):
+        """Start each campaign map with the panel hidden and its controller listening for input."""
         m = self.single.method("HandlePlayableLevelLoad")
         session = call(self.get_session, [GLOBAL])
         event = call(self.session.checked_call("GetGlobalEventManager"), session)
@@ -169,6 +178,7 @@ class Plan:
             self.update(m, insert(m.ops, pos, extra), [literal])
 
     def clock_field(self):
+        """Find or add a temporary flag that tracks whether the day and night cycle is frozen."""
         cls = self.explore
         if self.marked:
             return cls.field("devClockFrozen")
@@ -188,6 +198,7 @@ class Plan:
         return index
 
     def clock(self):
+        """Add the clutch shortcut and preserve the selected time when the player hides Tools."""
         cls = self.explore
         field = self.clock_field()
         hotkey = cls.method("TooglePolygonToolVisible")
@@ -238,6 +249,7 @@ class Plan:
         self.update(term, prefix+rest)
 
     def run(self):
+        """Apply the edits and recheck the rebuilt bundle, or verify an existing installation."""
         self.initialize()
         self.availability()
         self.hide_on_load()
@@ -253,4 +265,5 @@ class Plan:
 
 
 def transform(data):
+    """Process a Release bundle and return its patched bytes or None if already patched."""
     return Plan(Bundle(data)).run()
