@@ -6,7 +6,17 @@
 
 A small mod that unlocks SnowRunner’s original developer tools in the single-player campaign, including Hard Mode.
 
-Open **Tools → Garage** to customize your truck anywhere on the map. You can also change the time of day, freeze time and use the other built-in developer tools.
+## Features
+
+- Open **Tools → Garage** to customize your truck anywhere on the map. Swap tires, engines, gearboxes, suspension, trailer hitches and other add-ons.
+- Use **Create** to spawn trucks and trailers or remove vehicles you’ve spawned from the map.
+- Open **Cargoes** to try out different loads.
+- Repair and refuel your truck instantly.
+- Change the time of day, freeze it and resume the day/night cycle.
+- Explore the map with **Free Camera** and check vehicle and debug data under **Information**.
+- Create and test mods with **Add Mod** and **Mod manager**. The panel also includes **Reload**.
+
+![The Tools panel in a SnowRunner campaign](docs/dev-tools.png)
 
 ## Controls
 
